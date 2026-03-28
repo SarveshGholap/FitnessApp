@@ -1,0 +1,114 @@
+<style>
+  nav.custom-nav {
+  background-color: #0d6efd !important;
+}
+
+nav.custom-nav .navbar-brand {
+  color: white !important;
+}
+
+nav.custom-nav .nav-link {
+  color: white !important;
+}
+
+nav.custom-nav .nav-link:hover {
+  color: #e7f0ff !important;
+}
+
+nav.custom-nav .btn {
+  color: white !important;
+  border-color: white !important;
+}
+</style>
+
+<nav class="navbar custom-nav border-bottom shadow-sm">
+  <div class="container-fluid d-flex align-items-center justify-content-between px-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="navbar-brand d-flex align-items-center gap-2">
+        <i class="bi bi-heart-pulse" style="font-size: 1.5rem;"></i>
+        <span class="fw-bold" style="font-size: 1.2rem;">FitnessTracker</span>
+      </div>
+      <ul class="navbar-nav flex-row gap-4 mb-0">
+        <li class="nav-item position-relative">
+          <a class="nav-link" style="cursor: pointer;" (click)="navigateToDashboard()">Workouts</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">Diet</a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <button class="btn btn-outline-danger" type="button" (click)="logout()">Logout</button>
+    </div>
+  </div>  
+</nav>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Charts</h5>
+          <p class="text-muted">Visual summary of your workout metrics.</p>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="border rounded p-3 h-100" style="min-height: 200px;">
+                <h6>Weekly Calories Burned</h6>
+                <div class="d-flex align-items-center justify-content-center h-100">
+                  <span class="text-muted">(chart placeholder)</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="border rounded p-3 h-100" style="min-height: 200px;">
+                <h6>Weekly Duration</h6>
+                <div class="d-flex align-items-center justify-content-center h-100">
+                  <span class="text-muted">(chart placeholder)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Workout History</h5>
+          <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary" (click)="openWorkoutModal()" [disabled]="isSavingWorkout">
+              <span>Add Workout</span>
+            </button>
+          </div>
+          <div *ngIf="isLoadingWorkouts" class="text-muted">Loading workouts...</div>
+          <div *ngIf="!isLoadingWorkouts && workouts.length === 0" class="text-muted">No workouts yet. Add your first workout.</div>
+          <div *ngIf="workouts.length > 0" class="table-responsive">
+            <div class="card panel w-100 border-0 shadow-sm">
+              <div class="card-body p-0">
+                <table class="table table-striped align-middle mb-0 w-100">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Workout Name</th>
+                      <th>Duration (min)</th>
+                      <th>Calories Burned</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let workout of workouts">
+                      <td>{{ workout.name }}</td>
+                      <td>{{ workout.duration }}</td>
+                      <td>{{ workout.caloriesBurned }}</td>
+                      <td>{{ workout.date | date:'mediumDate' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-workout (workoutAdded)="onWorkoutAdded()"></app-workout>

@@ -1,0 +1,85 @@
+<ng-template #workoutModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Add New Workout</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()"></button>
+  </div>
+  <div class="modal-body">
+    <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success" role="alert">
+      {{ successMessage }}
+    </div>
+    <form>
+      <div class="mb-3">
+        <label for="workoutName" class="form-label">Workout Name</label>
+        <input
+          type="text"
+          class="form-control"
+          id="workoutName"
+          [(ngModel)]="workoutForm.name"
+          [disabled]="isSavingWorkout"
+          name="workoutName"
+          placeholder="e.g., Running, Swimming..."
+        />
+      </div>
+      <div class="mb-3">
+        <label for="workoutDuration" class="form-label">Duration (minutes)</label>
+        <input
+          type="number"
+          class="form-control"
+          id="workoutDuration"
+          [(ngModel)]="workoutForm.duration"
+          [disabled]="isSavingWorkout"
+          name="workoutDuration"
+          min="1"
+        />
+      </div>
+      <div class="mb-3">
+        <label for="workoutCalories" class="form-label">Calories Burned</label>
+        <input
+          type="number"
+          class="form-control"
+          id="workoutCalories"
+          [(ngModel)]="workoutForm.caloriesBurned"
+          [disabled]="isSavingWorkout"
+          name="workoutCalories"
+          min="0"
+        />
+      </div>
+      <div class="mb-3">
+        <label for="workoutDate" class="form-label">Date</label>
+        <input
+          type="date"
+          class="form-control"
+          id="workoutDate"
+          [(ngModel)]="workoutForm.date"
+          [disabled]="isSavingWorkout"
+          name="workoutDate"
+        />
+      </div>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="closeModal()"
+      [disabled]="isSavingWorkout"
+    >
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="addWorkout()"
+      [disabled]="isSavingWorkout"
+    >
+      <span *ngIf="!isSavingWorkout">Save Workout</span>
+      <span *ngIf="isSavingWorkout">
+        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        Saving...
+      </span>
+    </button>
+  </div>
+</ng-template>

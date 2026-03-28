@@ -26,3 +26,29 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# --- .NET Core / Visual Studio ---
+[Dd]ebug/
+[Rr]elease/
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# --- Angular / Node ---
+node_modules/
+dist/
+.angular/
+tmp/
+out-rtc/
+# Project-specific logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Environment Secrets ---
+.env
+.env.*
+! .env.example

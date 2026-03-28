@@ -1,0 +1,83 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FitnessApiService {
+  private readonly apiBaseUrl = 'https://localhost:7268/api';
+  private readonly tokenKey = 'fitness_token';
+
+  constructor(private readonly http: HttpClient) {}
+
+  register(payload: RegisterRequest): Observable<string> {
+    return this.http.post(`${this.apiBaseUrl}/Auth/register`, payload, { responseType: 'text' });
+  }
+
+  login(payload: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.apiBaseUrl}/Auth/login`, payload);
+  }
+
+  getWorkouts(): Observable<Workout[]> {
+    return this.http.get<Workout[]>(`${this.apiBaseUrl}/Workout`, { headers: this.authHeaders() });
+  }
+
+  addWorkout(payload: WorkoutCreateRequest): Observable<Workout> {
+    return this.http.post<Workout>(`${this.apiBaseUrl}/Workout`, payload, { headers: this.authHeaders() });
+  }
+
+  getToken(): string {
+    return localStorage.getItem(this.tokenKey) ?? '';
+  }
+
+  saveToken(token: string): void {
+    localStorage.setItem(this.tokenKey, token);
+  }
+
+  clearToken(): void {
+    localStorage.removeItem(this.tokenKey);
+  }
+
+  isLoggedIn(): boolean {
+    return this.getToken().length > 0;
+  }
+
+  private authHeaders(): HttpHeaders {
+    return new HttpHeaders({
+      Authorization: `Bearer ${this.getToken()}`
+    });
+  }
+}
+
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+}
+
+export interface Workout {
+  id: number;
+  name: string;
+  duration: number;
+  caloriesBurned: number;
+  date: string;
+  userId: number;
+  // user: String;
+}
+
+export interface WorkoutCreateRequest {
+  name: string;
+  duration: number;
+  caloriesBurned: number;
+  date: string;
+}
