@@ -64,7 +64,7 @@ export class LoginComponent {
     this.api.login(this.loginForm).subscribe({
       next: (response) => {
         this.isLoadingAuth = false;
-        this.api.saveToken(response.token);
+        this.api.setToken(response.accessToken);
         this.router.navigate(['/dashboard']);
       },
       error: (error) => {

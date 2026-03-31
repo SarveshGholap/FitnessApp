@@ -1,13 +1,16 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FitnessApiService {
   private readonly apiBaseUrl = 'https://localhost:7268/api';
-  private readonly tokenKey = 'fitness_token';
+  // private readonly tokenKey = 'fitness_token';
+  private accessToken: string = '';
+
+  authheaders =  this.authHeaders();
 
   constructor(private readonly http: HttpClient) {}
 
@@ -15,8 +18,17 @@ export class FitnessApiService {
     return this.http.post(`${this.apiBaseUrl}/Auth/register`, payload, { responseType: 'text' });
   }
 
-  login(payload: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiBaseUrl}/Auth/login`, payload);
+  // login(payload: LoginRequest): Observable<LoginResponse> {
+  //   return this.http.post<LoginResponse>(`${this.apiBaseUrl}/Auth/login`, payload);
+  // }
+  login(data: any) {
+     return this.http.post<any>('https://localhost:7268/api/Auth/login', data,{
+      withCredentials: true,
+     }).pipe(
+      tap((response) => {
+        this.setToken(response.accessToken);
+      })
+     );
   }
 
   getWorkouts(): Observable<Workout[]> {
@@ -28,15 +40,30 @@ export class FitnessApiService {
   }
 
   getToken(): string {
-    return localStorage.getItem(this.tokenKey) ?? '';
+    // return localStorage.getItem(this.tokenKey) ?? '';
+    return this.accessToken;
   }
 
-  saveToken(token: string): void {
-    localStorage.setItem(this.tokenKey, token);
+  setToken(token: string): void {
+    // localStorage.setItem(this.tokenKey, token);
+    this.accessToken = token;
   }
 
   clearToken(): void {
-    localStorage.removeItem(this.tokenKey);
+    // localStorage.removeItem(this.tokenKey);
+  }
+
+  refreshToken() {
+    return this.http.post<any>('http://localhost:7268/api/Auth/refresh', {}, { withCredentials: true }).pipe(
+      tap((response) => {
+        this.setToken(response.accessToken);
+      })
+    );
+  }
+
+  logout() {
+    this.accessToken = '';
+    return this.http.post<any>('http://localhost:7268/api/Auth/logout', {}, { withCredentials: true });
   }
 
   isLoggedIn(): boolean {
@@ -44,9 +71,14 @@ export class FitnessApiService {
   }
 
   private authHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      Authorization: `Bearer ${this.getToken()}`
-    });
+    const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.accessToken}`
+  });
+  
+  // LOG THIS TO VERIFY:
+  console.log('Generated Header:', headers.get('Authorization')); 
+  
+  return headers;
   }
 }
 
