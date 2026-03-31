@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using FitnessApp.Models;
 using FitnessApp.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +22,7 @@ namespace FitnessApp.Controllers
         }
         [Authorize]
         [HttpGet]
-        public async Task<IActionResult> GetWorkouts()
+        public async Task<IActionResult> GetWorkouts()      
         {
             var workouts = await _service.GetWorkouts();
             return Ok(workouts);
@@ -32,8 +32,9 @@ namespace FitnessApp.Controllers
         [HttpPost]
         public async Task<IActionResult> AddWorkout(WorkoutDTO dto)
         {
-
-           var userId = int.Parse(User.FindFirst("Id")!.Value);
+            var idClaim = User.FindFirst("Id")?.Value;
+            if (string.IsNullOrWhiteSpace(idClaim) || !int.TryParse(idClaim, out var userId))
+                return Unauthorized("Missing or invalid user Id claim.");
 
             var workout = new Workout
             {
